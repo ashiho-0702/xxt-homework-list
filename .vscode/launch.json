@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "学习通作业本（调试，支持热重载）",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "学习通作业本（性能分析）",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile"
+    },
+    {
+      "name": "只跑单元测试",
+      "request": "launch",
+      "type": "dart",
+      "program": "test/exam_parser_test.dart",
+      "flutterMode": "debug"
+    }
+  ]
+}

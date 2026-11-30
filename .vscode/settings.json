@@ -1,0 +1,15 @@
+{
+  "dart.flutterSdkPath": "D:\\flutter",
+  "editor.formatOnSave": true,
+  "dart.previewFlutterUiGuides": true,
+  "files.exclude": {
+    "**/build": true,
+    "**/.dart_tool": true,
+    "**/dist": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/.dart_tool": true,
+    "**/dist": true
+  }
+}

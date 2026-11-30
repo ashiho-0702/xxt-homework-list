@@ -16,7 +16,8 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.frandre.homework_list"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // 本地调试环境暂无 NDK；本项目无原生代码，注释后仍可正常构建。
+    // 如需恢复，取消下一行注释：ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
