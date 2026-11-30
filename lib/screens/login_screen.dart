@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/chaoxing_client.dart';
 import '../services/session_store.dart';
+import 'web_login_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onLoggedIn});
@@ -63,6 +64,16 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  Future<void> _openWebLogin() async {
+    if (_submitting) return;
+    FocusScope.of(context).unfocus();
+    final loggedIn = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const WebLoginScreen()),
+    );
+    if (loggedIn != true || !mounted) return;
+    widget.onLoggedIn();
   }
 
   @override
@@ -135,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: MiuixText(
-                              '账号与密码仅保存在本机，用于自动登录和读取作业、考试；本应用只读，不会提交作业或考试。',
+                              '账号信息与登录凭据仅保存在本机，用于自动登录和读取作业、考试；本应用只读，不会提交作业或考试。',
                               style: theme.textStyles.footnote2.copyWith(
                                 height: 1.5,
                               ),
@@ -255,6 +266,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   )
                 : const MiuixText('登录'),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: MiuixTextButton(
+            '用手机号验证码登录',
+            onPressed: _submitting ? null : _openWebLogin,
+            minHeight: 44,
           ),
         ),
       ],

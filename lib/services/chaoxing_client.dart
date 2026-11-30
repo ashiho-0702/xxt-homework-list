@@ -76,6 +76,7 @@ class ChaoxingClient {
   String? _phone;
   String? _password;
   String? _fid;
+  bool _webLogin = false;
   bool _verified = false;
   bool _sessionLoaded = false;
   Future<void>? _ensuring;
@@ -112,6 +113,7 @@ class ChaoxingClient {
     _cookies.addAll(await _store.readCookies());
     _phone = await _store.readPhone();
     _password = await _store.readPassword();
+    _webLogin = await _store.isWebLogin();
   }
 
   void dispose() {
@@ -201,9 +203,35 @@ class ChaoxingClient {
     final phone = _phone;
     final password = _password;
     if (phone == null || password == null || phone.isEmpty) {
-      throw const ChaoxingException('尚未登录学习通账号', needLogin: true);
+      throw ChaoxingException(
+        _webLogin ? '登录状态已过期，请重新登录' : '尚未登录学习通账号',
+        needLogin: true,
+      );
     }
     await login(phone, password);
+  }
+
+  /// 采用外部（网页登录）拿到的 Cookie，校验有效后才落盘。
+  ///
+  /// 网页登录只有 Cookie、没有密码，不能自动重登，所以必须当场验证一次，
+  /// 否则会把无效 Cookie 存下来，用户进了首页才发现读不到数据。
+  /// 先验证再保存，失败时不会破坏原有的登录状态。
+  Future<void> adoptWebSession(Map<String, String> cookies) async {
+    _cookies
+      ..clear()
+      ..addAll(cookies);
+    _phone = null;
+    _password = null;
+    _webLogin = true;
+    _verified = false;
+
+    final probe = await _get(Uri.parse(_baseUrl));
+    if (_isLoginPage(probe)) {
+      throw const ChaoxingException('登录状态未生效，请重新登录一次', needLogin: true);
+    }
+
+    _verified = true;
+    await _store.saveWebSession(cookies);
   }
 
   bool _isLoginPage(_HttpResult r) {

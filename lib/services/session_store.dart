@@ -7,6 +7,7 @@ class SessionStore {
   static const _phoneKey = 'chaoxing_phone';
   static const _passwordKey = 'chaoxing_password';
   static const _cookiesKey = 'chaoxing_cookies';
+  static const _webLoginKey = 'chaoxing_web_login';
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
@@ -18,7 +19,21 @@ class SessionStore {
     final prefs = await _prefs;
     await prefs.setString(_phoneKey, phone);
     await prefs.setString(_passwordKey, password);
+    await prefs.remove(_webLoginKey);
   }
+
+  /// 网页（手机号验证码）登录：只保留 Cookie，没有密码可用于自动重登。
+  Future<void> saveWebSession(Map<String, String> cookies) async {
+    final prefs = await _prefs;
+    await prefs.remove(_phoneKey);
+    await prefs.remove(_passwordKey);
+    await prefs.setBool(_webLoginKey, true);
+    await prefs.setString(_cookiesKey, jsonEncode(cookies));
+  }
+
+  /// 是否为验证码登录（Cookie 有效期内可用，过期为需要重新登录）。
+  Future<bool> isWebLogin() async =>
+      (await _prefs).getBool(_webLoginKey) ?? false;
 
   Future<Map<String, String>> readCookies() async {
     final raw = (await _prefs).getString(_cookiesKey);
@@ -39,8 +54,11 @@ class SessionStore {
 
   Future<bool> hasCredentials() async {
     final prefs = await _prefs;
-    return (prefs.getString(_phoneKey) ?? '').isNotEmpty &&
+    final hasPassword =
+        (prefs.getString(_phoneKey) ?? '').isNotEmpty &&
         (prefs.getString(_passwordKey) ?? '').isNotEmpty;
+    if (hasPassword) return true;
+    return (prefs.getString(_cookiesKey) ?? '').isNotEmpty;
   }
 
   Future<void> clear() async {
@@ -48,5 +66,6 @@ class SessionStore {
     await prefs.remove(_phoneKey);
     await prefs.remove(_passwordKey);
     await prefs.remove(_cookiesKey);
+    await prefs.remove(_webLoginKey);
   }
 }
