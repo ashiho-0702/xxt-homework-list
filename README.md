@@ -274,6 +274,11 @@ gh release create v1.2.0 build/app/outputs/flutter-apk/app-release.apk \
 
 ## 更新日志
 
+### v1.5.1
+
+- 修复验证码登录页在部分设备上报 `net::ERR_CLEARTEXT_NOT_PERMITTED`：内嵌登录页会跳到 `http://` 地址，Android 9 起默认拒绝明文请求，现已在网络安全配置里放开
+- 同时允许 https 页面加载 http 子资源，部分验证码与静态资源仍是明文
+
 ### v1.5.0
 
 - 登录页新增「用手机号验证码登录」：内嵌学习通官方登录页，人工完成点选验证码与短信验证，登录成功后自动取回会话 Cookie，无需再输入密码

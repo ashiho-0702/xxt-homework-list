@@ -75,22 +75,30 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
       )
       ..loadRequest(WebLoginScreen.loginUri);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _enableThirdPartyCookies();
+      _tuneWebView();
     });
   }
 
-  /// 点选验证码来自 captcha.chaoxing.com，属于第三方域；API 30 起 WebView
-  /// 默认拒绝第三方 Cookie，不开就会一直提示验证失败。
-  Future<void> _enableThirdPartyCookies() async {
+  /// 登录页里的点选验证码来自 captcha.chaoxing.com（第三方域），且页面与部分
+  /// 资源仍在用 http://。API 30 起 WebView 默认拒绝第三方 Cookie，Android 9 起
+  /// 默认拒绝明文请求（ERR_CLEARTEXT_NOT_PERMITTED），两者都会让登录走不下去。
+  /// 明文已在 network_security_config 里只对学习通域名放开，这里再允许 https
+  /// 页面加载 http 子资源。
+  Future<void> _tuneWebView() async {
     final cookies = WebViewCookieManager().platform;
     final controller = _controller.platform;
-    if (cookies is AndroidWebViewCookieManager &&
-        controller is AndroidWebViewController) {
+    if (controller is! AndroidWebViewController) return;
+    if (cookies is AndroidWebViewCookieManager) {
       try {
         await cookies.setAcceptThirdPartyCookies(controller, true);
       } catch (_) {
         // 老系统不支持时忽略，页面自身仍可用。
       }
+    }
+    try {
+      await controller.setMixedContentMode(MixedContentMode.alwaysAllow);
+    } catch (_) {
+      // 同上。
     }
   }
 

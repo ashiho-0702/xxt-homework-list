@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  学习通登录页在部分网络/设备上会跳到 http:// 的地址，Android 9+ 默认拒绝明文
+  请求，WebView 直接报 net::ERR_CLEARTEXT_NOT_PERMITTED，验证码登录就走不下去。
+  登录页里的资源来自哪个域无法枚举（passport2 / captcha / 各省镜像），这里统一
+  允许明文请求。
+
+  应用自身的网络访问全部是 https（学习通接口、GitHub Releases），不使用 http，
+  因此放开明文只影响内嵌登录页这类第三方页面。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
